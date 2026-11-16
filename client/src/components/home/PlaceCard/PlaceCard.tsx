@@ -138,9 +138,9 @@ export default function PlaceCard(props: PlaceCardProps) {
 
   const activeAmenities: string[] = amenitiesData
     ? Object.entries(amenitiesData)
-        .filter(([key]) => key.startsWith("has_") || key.startsWith("is_"))
-        .filter(([, value]) => Boolean(value))
-        .map(([key]) => key)
+      .filter(([key]) => key.startsWith("has_") || key.startsWith("is_"))
+      .filter(([, value]) => Boolean(value))
+      .map(([key]) => key)
     : [];
 
   const fullAddress = Object.entries(address ?? {})

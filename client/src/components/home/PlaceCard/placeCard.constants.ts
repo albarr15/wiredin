@@ -13,6 +13,7 @@ import {
   WifiIcon,
   type LucideIcon,
   CircleEllipsisIcon,
+  DoorClosedIcon,
 } from "lucide-react";
 
 export const CATEGORY_ICONS: Record<string, LucideIcon> = {
@@ -47,6 +48,7 @@ export const amenityConfig = (
     has_free_snacks: { label: "Free Snacks", icon: CookieIcon },
     has_free_water: { label: "Free Water", icon: GlassWaterIcon },
     has_airconditioning: { label: "Air Conditioning", icon: AirVentIcon },
+    has_meeting_rooms: { label: "Meeting Rooms", icon: DoorClosedIcon },
     is_pet_friendly: { label: "Pet-Friendly", icon: DogIcon },
   };
 
