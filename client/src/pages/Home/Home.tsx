@@ -18,6 +18,9 @@ import { type Place } from "@wiredin/types";
 import { DashboardSearchBar } from "@/components/home/dashboard/DashboardSearchBar";
 import DashboardFilter from "@/components/home/dashboard/DashboardFilter";
 import DashboardSort from "@/components/home/dashboard/DashboardSort";
+import DashboardPagination from "@/components/home/dashboard/DashboardPagination";
+import { LIMIT_MAX, LIMIT_MIN, PAGE_MAX, PAGE_MIN } from "@/components/home/dashboard/constants";
+import { useSearchParams } from "react-router";
 
 export default function Home() {
   const [open, setOpen] = useState(false);
@@ -25,19 +28,38 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const [limit, setLimit] = useState(10);
-  const [page, setPage] = useState(1);
+  const [searchParams, setSearchParams] = useSearchParams({ limit: LIMIT_MIN.toString(), page: PAGE_MIN.toString() });
+
+
+  const rawLimit = Math.trunc(Number(searchParams.get("limit"))) || LIMIT_MIN;
+  const rawPage = Math.trunc(Number(searchParams.get("page"))) || PAGE_MIN;
+
+  const limit = Math.min(LIMIT_MAX, Math.max(LIMIT_MIN, rawLimit));
+  // TODO: update page limit based on total pages once api response is updated with pagination metadata
+  const page = Math.min(PAGE_MAX, Math.max(PAGE_MIN, rawPage));
 
   const { session } = useAuth();
   const [places, setPlaces] = useState<Place[] | null>(null);
 
+
   useEffect(() => {
+    // Silently correct out-of-range URL params before fetching
+    const urlLimit = searchParams.get("limit");
+    const urlPage = searchParams.get("page");
+    if (String(limit) !== urlLimit || String(page) !== urlPage) {
+      setSearchParams(
+        { limit: String(limit), page: String(page) },
+        { replace: true }
+      );
+      return; // URL will update → effect re-runs with clean values
+    }
+
     const getPlaces = async () => {
       setError(null);
       setIsLoading(true);
 
       try {
-        const response = await fetch("/api/places?limit=3&page=1", {
+        const response = await fetch(`/api/places?limit=${limit}&page=${page}`, {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -61,7 +83,15 @@ export default function Home() {
     };
 
     getPlaces();
-  }, []);
+  }, [limit, page, searchParams, setSearchParams, session?.access_token]);
+
+  function handleLimitChange(newLimit: number) {
+    setSearchParams({ limit: newLimit.toString(), page: "1" });
+  }
+
+  function handlePageChange(newPage: number) {
+    setSearchParams({ limit: limit.toString(), page: newPage.toString() });
+  }
 
   return (
     <div className="flex min-h-full w-full *:py-6 *:px-2 *:sm:px-6">
@@ -69,7 +99,6 @@ export default function Home() {
         <DashboardSearchBar />
         <DashboardFilter />
         <DashboardSort />
-
 
         <div className="flex flex-col mt-8 gap-4">
           {isLoading && (
@@ -95,6 +124,8 @@ export default function Home() {
               );
             })}
         </div>
+        <DashboardPagination limit={limit} page={page} onLimitChange={handleLimitChange} onPageChange={handlePageChange} />
+
       </main>
       <aside className="bg-secondary lg:w-1/2 md:w-1/3 hidden md:flex lg:shrink-0 lg:sticky lg:self-start lg:h-[calc(100vh-80px)] lg:top-17.25 items-center">
         abc
