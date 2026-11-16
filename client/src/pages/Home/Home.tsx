@@ -17,6 +17,7 @@ import SampleImg from "@/assets/hero.png";
 import { type Place } from "@wiredin/types";
 import { DashboardSearchBar } from "@/components/home/dashboard/DashboardSearchBar";
 import DashboardFilter from "@/components/home/dashboard/DashboardFilter";
+import DashboardSort from "@/components/home/dashboard/DashboardSort";
 
 export default function Home() {
   const [open, setOpen] = useState(false);
@@ -67,6 +68,8 @@ export default function Home() {
       <main className="flex flex-col gap-2 flex-1">
         <DashboardSearchBar />
         <DashboardFilter />
+        <DashboardSort />
+
 
         <div className="flex flex-col mt-8 gap-4">
           {isLoading && (
