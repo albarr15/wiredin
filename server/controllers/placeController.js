@@ -127,7 +127,7 @@ export const getAllPlaces = async (req, res) => {
     .filter((s) => ALLOWED_QUERY.includes(s));
 
   try {
-    const places = await Place.getAll(limit, offset);
+    const { places, total } = await Place.getAll(limit, offset);
 
     if (places.length > 0) {
       if (include.includes("addresses")) {
@@ -143,10 +143,20 @@ export const getAllPlaces = async (req, res) => {
       }
     }
 
+    const total_pages = Math.ceil(total / limit);
+
     return res.status(200).json({
       success: true,
       message: "Successfully fetched places.",
       data: places,
+      meta: {
+        page,
+        limit,
+        total_items: total,
+        total_pages,
+        has_next: page < total_pages,
+        has_prev: page > 1,
+      },
     });
   } catch (err) {
     return res.status(500).json({

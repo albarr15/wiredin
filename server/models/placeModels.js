@@ -2,15 +2,20 @@ import { pool } from "../config/db.js";
 
 export const Place = {
   getAll: async (limit, offset) => {
-    const result = await pool.query(
-      `
+    const [dataResult, countResult] = await Promise.all([
+      pool.query(
+        `
         SELECT * FROM places
         ORDER BY updated_at DESC
         LIMIT $1 OFFSET $2;
       `,
-      [limit, offset],
-    );
-    return result.rows;
+        [limit, offset],
+      ),
+      pool.query(`
+      SELECT COUNT(*)::int AS total FROM places;`),
+    ]);
+
+    return { places: dataResult.rows, total: countResult.rows[0].total };
   },
 
   get: async (id) => {
